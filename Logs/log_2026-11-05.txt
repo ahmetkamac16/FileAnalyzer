@@ -1,6 +1,0 @@
-[2026-11-05 10:07:59] [INFO] Application started.
-[2026-11-05 10:08:05] [INFO] File selected: C:\Users\ahmet\Desktop\msj.txt
-[2026-11-05 10:08:05] [INFO] Reader selected: TxtFileReader
-[2026-11-05 10:08:05] [INFO] File read successfully (24 characters).
-[2026-11-05 10:08:05] [INFO] Analysis completed: 3 words, 2 distinct, 2 punctuation marks.
-[2026-11-05 10:08:05] [INFO] Application finished.

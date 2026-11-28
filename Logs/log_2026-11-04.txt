@@ -1,6 +1,0 @@
-[2026-11-04 16:20:04] [INFO] Application started.
-[2026-11-04 16:20:09] [INFO] File selected: C:\Users\ahmet\Desktop\csharp yapılacaklar.txt
-[2026-11-04 16:20:09] [INFO] Reader selected: TxtFileReader
-[2026-11-04 16:20:09] [INFO] File read successfully (2358 characters).
-[2026-11-04 16:20:09] [INFO] Analysis completed: 222 words, 167 distinct, 355 punctuation marks.
-[2026-11-04 16:20:09] [INFO] Application finished.
