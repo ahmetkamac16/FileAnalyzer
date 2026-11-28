@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace FileAnalyzer.Exceptions
+namespace FileAnalyzer.Core.Exceptions
 {
     public class UnsupportedFileTypeException : Exception
     {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace FileAnalyzer.Logging
+namespace FileAnalyzer.ConsoleApp.Logging
 {
     public interface ILogger
     {

@@ -1,3 +1,7 @@
 <Solution>
-  <Project Path="FileAnalyzer.csproj" Id="88811696-d175-4219-a78b-5a4e977e15d2" />
+  <Folder Name="/src/">
+    <Project Path="src/FileAnalyzer.ConsoleApp/FileAnalyzer.ConsoleApp.csproj" Id="97a448bd-a2e8-419e-bd6f-4ee6546838a7" />
+    <Project Path="src/FileAnalyzer.Core/FileAnalyzer.Core.csproj" Id="4c87f7c7-9e08-4065-b9a6-79ff3db4e5c3" />
+  </Folder>
+  <Folder Name="/tests/" />
 </Solution>

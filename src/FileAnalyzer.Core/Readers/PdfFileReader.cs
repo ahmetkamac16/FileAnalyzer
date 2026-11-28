@@ -2,7 +2,7 @@
 using System.Linq;
 using UglyToad.PdfPig;
 
-namespace FileAnalyzer.Readers
+namespace FileAnalyzer.Core.Readers
 {
     public class PdfFileReader : IFileReader
     {

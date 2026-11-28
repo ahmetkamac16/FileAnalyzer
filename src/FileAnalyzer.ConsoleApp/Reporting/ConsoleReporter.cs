@@ -1,8 +1,8 @@
-﻿using FileAnalyzer.Models;
+﻿using FileAnalyzer.Core.Models;
 using System;
 using System.Linq;
 
-namespace FileAnalyzer.Reporting
+namespace FileAnalyzer.ConsoleApp.Reporting
 {
     public class ConsoleReporter
     {

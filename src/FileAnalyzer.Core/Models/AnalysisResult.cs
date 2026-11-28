@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 
 
-namespace FileAnalyzer.Models
+namespace FileAnalyzer.Core.Models
 {
     public class AnalysisResult
     {

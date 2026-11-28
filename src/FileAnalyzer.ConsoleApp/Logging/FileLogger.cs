@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace FileAnalyzer.Logging
+namespace FileAnalyzer.ConsoleApp.Logging
 {
     public class FileLogger : ILogger
     {
