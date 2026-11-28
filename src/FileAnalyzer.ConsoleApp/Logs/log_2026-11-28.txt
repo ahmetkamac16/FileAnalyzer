@@ -1,6 +1,0 @@
-[2026-11-28 22:11:01] [INFO] Application started.
-[2026-11-28 22:11:08] [INFO] File selected: C:\Users\ahmet\Desktop\mesaj.txt
-[2026-11-28 22:11:08] [INFO] Reader selected: TxtFileReader
-[2026-11-28 22:11:08] [INFO] File read successfully (622 characters).
-[2026-11-28 22:11:08] [INFO] Analysis completed: 74 words, 62 distinct, 25 punctuation marks.
-[2026-11-28 22:11:08] [INFO] Application finished.
