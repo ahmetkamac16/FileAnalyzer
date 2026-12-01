@@ -1,4 +1,4 @@
-﻿namespace FileAnalyzer.Readers
+﻿namespace FileAnalyzer.Core.Readers
 {
     public interface IFileReader
     {

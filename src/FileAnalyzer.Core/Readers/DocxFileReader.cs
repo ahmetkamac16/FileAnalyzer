@@ -3,7 +3,7 @@ using System.Linq;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 
-namespace FileAnalyzer.Readers
+namespace FileAnalyzer.Core.Readers
 {
     public class DocxFileReader : IFileReader
     {

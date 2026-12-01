@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace FileAnalyzer.Analysis
+namespace FileAnalyzer.Core.Analysis
 {
     public static class StopWords
     {

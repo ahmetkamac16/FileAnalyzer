@@ -2,15 +2,16 @@
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
-using FileAnalyzer.Analysis;
-using FileAnalyzer.Exceptions;
-using FileAnalyzer.Logging;
-using FileAnalyzer.Models;
-using FileAnalyzer.Readers;
-using FileAnalyzer.Reporting;
+using FileAnalyzer.ConsoleApp.Logging;
+using FileAnalyzer.ConsoleApp.Reporting;
+using FileAnalyzer.Core.Analysis;
+using FileAnalyzer.Core.Exceptions;
+using FileAnalyzer.Core.Models;
+using FileAnalyzer.Core.Readers;
 
 
-namespace FileAnalyzer
+
+namespace FileAnalyzer.ConsoleApp
 {
     internal class Program
     {

@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using FileAnalyzer.Models;
+using FileAnalyzer.Core.Models;
 
-namespace FileAnalyzer.Analysis
+namespace FileAnalyzer.Core.Analysis
 {
     public class PunctuationAnalyzer
     {

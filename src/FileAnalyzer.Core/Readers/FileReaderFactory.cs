@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using FileAnalyzer.Exceptions;
+using FileAnalyzer.Core.Exceptions;
 
-namespace FileAnalyzer.Readers
+namespace FileAnalyzer.Core.Readers
 {
     public class FileReaderFactory
     {

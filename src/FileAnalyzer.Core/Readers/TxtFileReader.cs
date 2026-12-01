@@ -1,7 +1,7 @@
 ﻿using System.IO;
 using System.Text;
 
-namespace FileAnalyzer.Readers
+namespace FileAnalyzer.Core.Readers
 {
     public class TxtFileReader : IFileReader
     {
