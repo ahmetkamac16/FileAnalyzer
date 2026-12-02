@@ -95,7 +95,8 @@ Her davranış değişikliğinden sonra testler yeşil kalmalıdır; Core'daki d
 
 ## Git düzeni
 
-- Geliştirme `feature/v2` branch'inde yapılır; `main` yayınlanmış v1'i tutar (`v1.0.0`). v2 bitince pull request ile birleştirilir.
+- `main` her zaman çalışır durumdadır. Her adım kısa ömürlü bir `feature/<konu>` branch'inde yapılır, pull request ile ("Create a merge commit") main'e birleştirilir ve branch silinir.
+- Sürümler tag ile işaretlenir: `v1.0.0` (.NET Framework sürümü), v2 tamamlanınca `v2.0.0`.
 - Küçük, anlamlı, İngilizce ve emir kipinde commit mesajları (örn. `Add DocumentFolderService`).
 - `bin/`, `obj/` ve `Logs/` asla commit'lenmez.
 

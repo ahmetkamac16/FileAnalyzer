@@ -61,12 +61,12 @@ namespace FileAnalyzer.ConsoleApp
                 string text = ReadFile(reader, filePath);
                 logger.Info($"File read successfully ({text.Length} characters).");
 
-                var result = new AnalysisResult { FilePath = filePath };
-                new TextAnalyzer().Analyze(text, result);
-                new PunctuationAnalyzer().Analyze(text, result);
+                var words = new TextAnalyzer().Analyze(text);
+                var punctuation = new PunctuationAnalyzer().Analyze(text);
+                var result = new AnalysisResult(filePath, words, punctuation);
 
-                int punctuationTotal = result.PunctuationCounts.Sum(pair => pair.Value);
-                logger.Info($"Analysis completed: {result.TotalWordCount} words, " + $"{result.DistinctWordCount} distinct, {punctuationTotal} punctuation marks.");
+                logger.Info($"Analysis completed: {result.Words.TotalWordCount} words, " +
+                            $"{result.Words.DistinctWordCount} distinct, {result.TotalPunctuationCount} punctuation marks.");
 
                 new ConsoleReporter().Report(result);
             }

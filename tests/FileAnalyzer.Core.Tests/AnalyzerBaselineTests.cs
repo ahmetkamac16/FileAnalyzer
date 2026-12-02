@@ -10,25 +10,22 @@ public class AnalyzerBaselineTests
     [Fact]
     public void TextAnalyzer_ExcludesStopWordsAndNumbers_AndSortsByFrequency()
     {
-        var result = new AnalysisResult();
-
-        new TextAnalyzer().Analyze(SampleText, result);
+        var result = new TextAnalyzer().Analyze(SampleText);
 
         Assert.Equal(3, result.TotalWordCount);
         Assert.Equal(2, result.DistinctWordCount);
-        Assert.Equal(new KeyValuePair<string, int>("elma", 2), result.WordFrequencies[0]);
-        Assert.Equal(new KeyValuePair<string, int>("armut", 1), result.WordFrequencies[1]);
+        Assert.Equal(
+            new[] { new WordFrequency("elma", 2), new WordFrequency("armut", 1) },
+            result.Frequencies);
     }
 
     [Fact]
     public void PunctuationAnalyzer_CountsEachMark()
     {
-        var result = new AnalysisResult();
-
-        new PunctuationAnalyzer().Analyze(SampleText, result);
+        var result = new PunctuationAnalyzer().Analyze(SampleText);
 
         Assert.Equal(
-            new[] { new KeyValuePair<char, int>('!', 1), new KeyValuePair<char, int>(',', 1) },
-            result.PunctuationCounts);
+            new[] { new PunctuationCount('!', 1), new PunctuationCount(',', 1) },
+            result);
     }
 }

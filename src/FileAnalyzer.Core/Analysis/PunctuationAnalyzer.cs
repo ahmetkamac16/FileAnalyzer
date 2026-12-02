@@ -6,26 +6,22 @@ namespace FileAnalyzer.Core.Analysis
 {
     public class PunctuationAnalyzer
     {
-        public void Analyze(string text, AnalysisResult result)
+        public IReadOnlyList<PunctuationCount> Analyze(string text)
         {
             var counts = new Dictionary<char, int>();
 
             foreach (char c in text)
             {
-                if (!char.IsPunctuation(c)) continue;
-
-
-                if (counts.ContainsKey(c))
+                if (char.IsPunctuation(c))
                 {
-                    counts[c]++;
+                    counts[c] = counts.GetValueOrDefault(c) + 1;
                 }
-                else
-                    counts[c] = 1;
             }
 
-            result.PunctuationCounts = counts
-                .OrderByDescending(x => x.Value)
-                .ThenBy(x => x.Key)
+            return counts
+                .OrderByDescending(pair => pair.Value)
+                .ThenBy(pair => pair.Key)
+                .Select(pair => new PunctuationCount(pair.Key, pair.Value))
                 .ToList();
         }
     }
