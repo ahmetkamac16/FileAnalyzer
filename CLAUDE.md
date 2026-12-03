@@ -110,10 +110,10 @@ Her davranış değişikliğinden sonra testler yeşil kalmalıdır; Core'daki d
 
 v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 
-- [x] Adım 1: Core / ConsoleApp / Tests ayrımı ve .NET 10 geçişi (ConsoleApp, `OpenFileDialog` için geçici olarak `net10.0-windows` hedefliyor).
+- [x] Adım 1: Core / ConsoleApp / Tests ayrımı ve .NET 10 geçişi
 - [x] Adım 2: Core servisleri (değişmez sonuçlar, `DocumentAnalysisService`, `DocumentFolderService`, okuyucuların otomatik kaydı, nullable).
 - [x] Adım 3: `appsettings.json`, DI host, Serilog.
-- [x] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırılır, `net10.0` hedeflenir).
+- [x] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırıldı, `net10.0` hedefleniyor).
 - [ ] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
 - [ ] Adım 6: Analizör, factory ve klasör servisi için unit testler.
 - [ ] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
