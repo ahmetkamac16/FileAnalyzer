@@ -87,6 +87,7 @@ FileAnalyzer.slnx
 - Private alanlar `_camelCase`, static readonly alanlar `PascalCase`.
 - Tek sorumluluklu küçük sınıflar; `Program.cs` ince tutulur.
 - Hatalar uygulamayı çökertmez: arayüz sınırında yakalanır, anlaşılır mesaj gösterilir, loglanır, menüye dönülür.
+- Bilinen hatalar `FileAnalyzerException` türleriyle ayrı ayrı yakalanır; menü döngüsünde beklenmeyen hatalar için tek bir son çare `catch (Exception)` vardır, hata loglanır ve menüye dönülür. Core'da `catch (Exception)` kullanılmaz.
 - Nullable reference types açıktır. Null olabilecek değerler `?` ile işaretlenir; uyarılar `!` ile susturulmaz, gerçek bir null kontrolü yapılır.
 
 ## Build, çalıştırma, test
@@ -114,7 +115,7 @@ v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 - [x] Adım 2: Core servisleri (değişmez sonuçlar, `DocumentAnalysisService`, `DocumentFolderService`, okuyucuların otomatik kaydı, nullable).
 - [x] Adım 3: `appsettings.json`, DI host, Serilog.
 - [x] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırıldı, `net10.0` hedefleniyor).
-- [ ] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
+- [x] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
 - [ ] Adım 6: Analizör, factory ve klasör servisi için unit testler.
 - [ ] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
 - [ ] Adım 8: README güncellemesi, örnek çıktı, pull request.

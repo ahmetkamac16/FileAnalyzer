@@ -91,6 +91,11 @@ namespace FileAnalyzer.ConsoleApp
         {
             IReadOnlyList<DocumentInfo> documents;
 
+            if (!PrepareDocumentsFolder())
+            {
+                return null;
+            }
+
             try
             {
                 documents = _folderService.GetDocuments(extensions);
@@ -106,6 +111,8 @@ namespace FileAnalyzer.ConsoleApp
             {
                 Console.WriteLine();
                 Console.WriteLine($"No {string.Join(", ", extensions)} files found in {_folderService.FolderPath}.");
+                _logger.LogInformation("No documents found for {Extensions} in {FolderPath}",
+                    string.Join(", ", extensions), _folderService.FolderPath);
                 return null;
             }
 
