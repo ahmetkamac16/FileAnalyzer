@@ -2,7 +2,7 @@
 
 namespace FileAnalyzer.Core.Exceptions
 {
-    public class UnsupportedFileTypeException : Exception
+    public class UnsupportedFileTypeException : FileAnalyzerException
     {
         public string Extension { get; }
 

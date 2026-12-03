@@ -14,6 +14,7 @@ namespace FileAnalyzer.Core.Analysis
 
         private static readonly CultureInfo TurkishCulture = new CultureInfo("tr-TR");
         private static readonly StringComparer TurkishComparer = StringComparer.Create(TurkishCulture, ignoreCase: false);
+
         public WordAnalysisResult Analyze(string text)
         {
             var frequencies = new Dictionary<string, int>();

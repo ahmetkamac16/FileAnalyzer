@@ -42,6 +42,7 @@ namespace FileAnalyzer.ConsoleApp
         private static void Run(ILogger logger)
         {
             var factory = new FileReaderFactory();
+            var analysisService = new DocumentAnalysisService(factory, new TextAnalyzer(), new PunctuationAnalyzer());
 
             string filePath = SelectFile(factory);
             if (filePath == null)
@@ -55,18 +56,11 @@ namespace FileAnalyzer.ConsoleApp
 
             try
             {
-                IFileReader reader = factory.GetReader(filePath);
-                logger.Info($"Reader selected: {reader.GetType().Name}");
+                AnalysisResult result = analysisService.Analyze(filePath);
 
-                string text = ReadFile(reader, filePath);
-                logger.Info($"File read successfully ({text.Length} characters).");
-
-                var words = new TextAnalyzer().Analyze(text);
-                var punctuation = new PunctuationAnalyzer().Analyze(text);
-                var result = new AnalysisResult(filePath, words, punctuation);
-
-                logger.Info($"Analysis completed: {result.Words.TotalWordCount} words, " +
-                            $"{result.Words.DistinctWordCount} distinct, {result.TotalPunctuationCount} punctuation marks.");
+                logger.Info($"File analyzed successfully: {Path.GetFileName(filePath)} " +
+                            $"({result.Words.TotalWordCount} words, {result.Words.DistinctWordCount} distinct, " +
+                            $"{result.TotalPunctuationCount} punctuation marks).");
 
                 new ConsoleReporter().Report(result);
             }
@@ -76,26 +70,14 @@ namespace FileAnalyzer.ConsoleApp
                 Console.WriteLine($"Supported types: {string.Join(", ", factory.SupportedExtensions)}");
                 logger.Error("Unsupported file type selected.", ex);
             }
-            catch (FileReadException ex)
-            { 
+            catch (FileAnalyzerException ex)
+            {
                 Console.WriteLine($"Error: {ex.Message}");
                 if (ex.InnerException != null)
                 {
                     Console.WriteLine($"Reason: {ex.InnerException.Message}");
                 }
                 logger.Error(ex.Message, ex.InnerException ?? ex);
-            }
-        }
-
-        private static string ReadFile(IFileReader reader, string filePath)
-        {
-            try
-            {
-                return reader.ReadText(filePath);
-            }
-            catch (Exception ex)
-            {
-                throw new FileReadException(filePath, ex);
             }
         }
 
