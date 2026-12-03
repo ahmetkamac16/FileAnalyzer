@@ -2,7 +2,7 @@
 
 namespace FileAnalyzer.Core.Exceptions
 {
-    public class FileReadException : Exception
+    public class FileReadException : FileAnalyzerException
     {
         public string FilePath { get; }
 

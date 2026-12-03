@@ -27,15 +27,13 @@ namespace FileAnalyzer.ConsoleApp.Reporting
         {
             Console.WriteLine();
             Console.WriteLine("Word Summary (numbers and conjunctions excluded)");
-            Console.WriteLine("  Analyzed words: " + result.TotalWordCount);
-            Console.WriteLine("  Distinct words: " + result.DistinctWordCount);
+            Console.WriteLine("  Analyzed words: " + result.Words.TotalWordCount);
+            Console.WriteLine("  Distinct words: " + result.Words.DistinctWordCount);
         }
 
         private void PrintRepeatedWords(AnalysisResult result) 
         {
-            var repeatedWords = result.WordFrequencies
-                .Where(pair => pair.Value > 1)
-                .ToList();
+            var repeatedWords = result.Words.RepeatedWords.ToList();
 
             Console.WriteLine();
             Console.WriteLine("Repeated Words");
@@ -46,9 +44,9 @@ namespace FileAnalyzer.ConsoleApp.Reporting
                 return;
             }
 
-            foreach (var pair in repeatedWords) 
+            foreach (var item in repeatedWords) 
             {
-                Console.WriteLine($"  {pair.Key,-20} {pair.Value,5}");
+                Console.WriteLine($"  {item.Word,-20} {item.Count,5}");
             }
         }
 
@@ -57,15 +55,15 @@ namespace FileAnalyzer.ConsoleApp.Reporting
             Console.WriteLine();
             Console.WriteLine("Punctuation Marks");
 
-            if (result.PunctuationCounts.Count == 0)
+            if (result.Punctuation.Count == 0)
             {
                 Console.WriteLine("  No punctuation marks found.");
                 return;
             }
 
-            foreach (var pair in result.PunctuationCounts)
+            foreach (var item in result.Punctuation)
             {
-                Console.WriteLine($"  '{pair.Key}' {pair.Value,5}");
+                Console.WriteLine($"  '{item.Mark}' {item.Count,5}");
             }
         }
     }

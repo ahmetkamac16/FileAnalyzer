@@ -1,13 +1,12 @@
-﻿using System;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
-using FileAnalyzer.ConsoleApp.Logging;
+﻿using FileAnalyzer.ConsoleApp.Logging;
 using FileAnalyzer.ConsoleApp.Reporting;
 using FileAnalyzer.Core.Analysis;
+using FileAnalyzer.Core.DependencyInjection;
 using FileAnalyzer.Core.Exceptions;
 using FileAnalyzer.Core.Models;
 using FileAnalyzer.Core.Readers;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text;
 
 
 
@@ -41,9 +40,14 @@ namespace FileAnalyzer.ConsoleApp
 
         private static void Run(ILogger logger)
         {
-            var factory = new FileReaderFactory();
+            using ServiceProvider services = new ServiceCollection()
+                .AddFileAnalyzerCore()
+                .BuildServiceProvider();
 
-            string filePath = SelectFile(factory);
+            var factory = services.GetRequiredService<FileReaderFactory>();
+            var analysisService = services.GetRequiredService<DocumentAnalysisService>();
+
+            string? filePath = SelectFile(factory);
             if (filePath == null)
             {
                 Console.WriteLine("No file selected.");
@@ -55,18 +59,11 @@ namespace FileAnalyzer.ConsoleApp
 
             try
             {
-                IFileReader reader = factory.GetReader(filePath);
-                logger.Info($"Reader selected: {reader.GetType().Name}");
+                AnalysisResult result = analysisService.Analyze(filePath);
 
-                string text = ReadFile(reader, filePath);
-                logger.Info($"File read successfully ({text.Length} characters).");
-
-                var result = new AnalysisResult { FilePath = filePath };
-                new TextAnalyzer().Analyze(text, result);
-                new PunctuationAnalyzer().Analyze(text, result);
-
-                int punctuationTotal = result.PunctuationCounts.Sum(pair => pair.Value);
-                logger.Info($"Analysis completed: {result.TotalWordCount} words, " + $"{result.DistinctWordCount} distinct, {punctuationTotal} punctuation marks.");
+                logger.Info($"File analyzed successfully: {Path.GetFileName(filePath)} " +
+                            $"({result.Words.TotalWordCount} words, {result.Words.DistinctWordCount} distinct, " +
+                            $"{result.TotalPunctuationCount} punctuation marks).");
 
                 new ConsoleReporter().Report(result);
             }
@@ -76,8 +73,8 @@ namespace FileAnalyzer.ConsoleApp
                 Console.WriteLine($"Supported types: {string.Join(", ", factory.SupportedExtensions)}");
                 logger.Error("Unsupported file type selected.", ex);
             }
-            catch (FileReadException ex)
-            { 
+            catch (FileAnalyzerException ex)
+            {
                 Console.WriteLine($"Error: {ex.Message}");
                 if (ex.InnerException != null)
                 {
@@ -87,19 +84,7 @@ namespace FileAnalyzer.ConsoleApp
             }
         }
 
-        private static string ReadFile(IFileReader reader, string filePath)
-        {
-            try
-            {
-                return reader.ReadText(filePath);
-            }
-            catch (Exception ex)
-            {
-                throw new FileReadException(filePath, ex);
-            }
-        }
-
-        private static string SelectFile(FileReaderFactory factory)
+        private static string? SelectFile(FileReaderFactory factory)
         {
             string patterns = string.Join(";", factory.SupportedExtensions.Select(ext => "*" + ext));
 

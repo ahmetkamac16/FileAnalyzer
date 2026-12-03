@@ -1,14 +1,10 @@
-﻿using System.Collections.Generic;
-
-
-namespace FileAnalyzer.Core.Models
+﻿namespace FileAnalyzer.Core.Models
 {
-    public class AnalysisResult
+    public sealed record AnalysisResult(
+        string FilePath,
+        WordAnalysisResult Words,
+        IReadOnlyList<PunctuationCount> Punctuation)
     {
-        public string FilePath { get; set; }
-        public int TotalWordCount { get; set; }
-        public int DistinctWordCount { get; set; }
-        public List<KeyValuePair<string, int>> WordFrequencies { get; set; } = new List<KeyValuePair<string, int>>();
-        public List<KeyValuePair<char, int>> PunctuationCounts { get; set; } = new List<KeyValuePair<char, int>>();
+        public int TotalPunctuationCount => Punctuation.Sum(p => p.Count);
     }
 }

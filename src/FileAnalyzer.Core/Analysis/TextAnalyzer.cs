@@ -13,8 +13,9 @@ namespace FileAnalyzer.Core.Analysis
             new Regex(@"[\p{L}\p{N}]+(?:['’]\p{L}+)?", RegexOptions.Compiled);
 
         private static readonly CultureInfo TurkishCulture = new CultureInfo("tr-TR");
+        private static readonly StringComparer TurkishComparer = StringComparer.Create(TurkishCulture, ignoreCase: false);
 
-        public void Analyze(string text, AnalysisResult result)
+        public WordAnalysisResult Analyze(string text)
         {
             var frequencies = new Dictionary<string, int>();
 
@@ -27,22 +28,16 @@ namespace FileAnalyzer.Core.Analysis
                     continue;
                 }
 
-                if (frequencies.ContainsKey(word))
-                {
-                    frequencies[word]++;
-                }
-                else
-                {
-                    frequencies[word] = 1;
-                }
+                frequencies[word] = frequencies.GetValueOrDefault(word) + 1;
             }
 
-            result.TotalWordCount = frequencies.Values.Sum();
-            result.DistinctWordCount = frequencies.Count;
-            result.WordFrequencies = frequencies
+            var ordered = frequencies
                 .OrderByDescending(pair => pair.Value)
-                .ThenBy(pair => pair.Key, StringComparer.Create(TurkishCulture, false))
+                .ThenBy(pair => pair.Key, TurkishComparer)
+                .Select(pair => new WordFrequency(pair.Key, pair.Value))
                 .ToList();
+
+            return new WordAnalysisResult(frequencies.Values.Sum(), frequencies.Count, ordered);
         }
 
         private static string NormalizeWord(string rawWord)

@@ -66,6 +66,8 @@ FileAnalyzer.slnx
 - Analiz sonuçları değişmez (`record`) tiplerdir; analizörler ortak bir nesneyi değiştirmez, sonuç döndürür.
 - Klasör listeleme (`DocumentFolderService`) ve okuma-analiz akışı (`DocumentAnalysisService`) Core'dadır.
 - Ayarlar `appsettings.json` dosyasından `Microsoft.Extensions.Configuration` ve Options pattern ile okunur.
+- Core servisleri `AddFileAnalyzerCore()` ile DI'a kaydedilir; `IFileReader` uygulayan sınıflar assembly taramasıyla otomatik bulunur. Desteklenen uzantılar alfabetik sıralanır.
+- Hata tipleri `FileAnalyzerException` sınıfından türer; arayüz bilinen hataları bu temel sınıfla yakalar.
 
 ## Analiz kuralları
 
@@ -82,6 +84,7 @@ FileAnalyzer.slnx
 - Private alanlar `_camelCase`, static readonly alanlar `PascalCase`.
 - Tek sorumluluklu küçük sınıflar; `Program.cs` ince tutulur.
 - Hatalar uygulamayı çökertmez: arayüz sınırında yakalanır, anlaşılır mesaj gösterilir, loglanır, menüye dönülür.
+- Nullable reference types açıktır. Null olabilecek değerler `?` ile işaretlenir; uyarılar `!` ile susturulmaz, gerçek bir null kontrolü yapılır.
 
 ## Build, çalıştırma, test
 
@@ -95,7 +98,8 @@ Her davranış değişikliğinden sonra testler yeşil kalmalıdır; Core'daki d
 
 ## Git düzeni
 
-- Geliştirme `feature/v2` branch'inde yapılır; `main` yayınlanmış v1'i tutar (`v1.0.0`). v2 bitince pull request ile birleştirilir.
+- `main` her zaman çalışır durumdadır. Her adım kısa ömürlü bir `feature/<konu>` branch'inde yapılır, pull request ile ("Create a merge commit") main'e birleştirilir ve branch silinir.
+- Sürümler tag ile işaretlenir: `v1.0.0` (.NET Framework sürümü), v2 tamamlanınca `v2.0.0`.
 - Küçük, anlamlı, İngilizce ve emir kipinde commit mesajları (örn. `Add DocumentFolderService`).
 - `bin/`, `obj/` ve `Logs/` asla commit'lenmez.
 
@@ -104,7 +108,7 @@ Her davranış değişikliğinden sonra testler yeşil kalmalıdır; Core'daki d
 v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 
 - [x] Adım 1: Core / ConsoleApp / Tests ayrımı ve .NET 10 geçişi (ConsoleApp, `OpenFileDialog` için geçici olarak `net10.0-windows` hedefliyor).
-- [ ] Adım 2: Core servisleri (değişmez sonuçlar, `DocumentAnalysisService`, `DocumentFolderService`, okuyucuların otomatik kaydı, nullable).
+- [x] Adım 2: Core servisleri (değişmez sonuçlar, `DocumentAnalysisService`, `DocumentFolderService`, okuyucuların otomatik kaydı, nullable).
 - [ ] Adım 3: `appsettings.json`, DI host, Serilog.
 - [ ] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırılır, `net10.0` hedeflenir).
 - [ ] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
