@@ -24,7 +24,7 @@ namespace FileAnalyzer.Core.Readers
         {
             string extension = Path.GetExtension(filePath);
 
-            IFileReader reader = _readers.FirstOrDefault(r =>
+            IFileReader? reader = _readers.FirstOrDefault(r =>
                 string.Equals(r.SupportedExtension, extension, StringComparison.OrdinalIgnoreCase));
 
             if (reader == null)

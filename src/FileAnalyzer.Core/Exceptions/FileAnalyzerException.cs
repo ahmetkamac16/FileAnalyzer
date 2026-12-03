@@ -2,7 +2,7 @@
 {
     public abstract class FileAnalyzerException : Exception
     {
-        protected FileAnalyzerException(string message, Exception innerException = null)
+        protected FileAnalyzerException(string message, Exception? innerException = null)
             : base(message, innerException)
         {
         }

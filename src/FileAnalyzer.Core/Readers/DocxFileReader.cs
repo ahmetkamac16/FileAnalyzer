@@ -13,7 +13,11 @@ namespace FileAnalyzer.Core.Readers
         {
             using (var document = WordprocessingDocument.Open(filePath, false))
             {
-                Body body = document.MainDocumentPart.Document.Body;
+                Body? body = document.MainDocumentPart?.Document?.Body;
+                if (body == null)
+                {
+                    return string.Empty;
+                }
 
                 var paragraphs = body.Descendants<Paragraph>().Select(p => p.InnerText);
                 return string.Join(Environment.NewLine, paragraphs);

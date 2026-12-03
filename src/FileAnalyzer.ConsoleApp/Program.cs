@@ -47,7 +47,7 @@ namespace FileAnalyzer.ConsoleApp
             var factory = services.GetRequiredService<FileReaderFactory>();
             var analysisService = services.GetRequiredService<DocumentAnalysisService>();
 
-            string filePath = SelectFile(factory);
+            string? filePath = SelectFile(factory);
             if (filePath == null)
             {
                 Console.WriteLine("No file selected.");
@@ -84,7 +84,7 @@ namespace FileAnalyzer.ConsoleApp
             }
         }
 
-        private static string SelectFile(FileReaderFactory factory)
+        private static string? SelectFile(FileReaderFactory factory)
         {
             string patterns = string.Join(";", factory.SupportedExtensions.Select(ext => "*" + ext));
 
