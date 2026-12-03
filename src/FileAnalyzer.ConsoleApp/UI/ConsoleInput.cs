@@ -1,0 +1,26 @@
+﻿namespace FileAnalyzer.ConsoleApp.UI
+{
+    public static class ConsoleInput
+    {
+        public static int ReadChoice(int maxOption)
+        {
+            while (true)
+            {
+                Console.Write("Your choice: ");
+                string? input = Console.ReadLine();
+
+                if (input == null)
+                {
+                    return 0;
+                }
+
+                if (int.TryParse(input.Trim(), out int choice) && choice >= 0 && choice <= maxOption)
+                {
+                    return choice;
+                }
+
+                Console.WriteLine($"Invalid input. Please enter a number between 0 and {maxOption}.");
+            }
+        }
+    }
+}
