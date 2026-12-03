@@ -68,6 +68,8 @@ FileAnalyzer.slnx
 - Ayarlar `appsettings.json` dosyasından `Microsoft.Extensions.Configuration` ve Options pattern ile okunur.
 - Core servisleri `AddFileAnalyzerCore()` ile DI'a kaydedilir; `IFileReader` uygulayan sınıflar assembly taramasıyla otomatik bulunur. Desteklenen uzantılar alfabetik sıralanır.
 - Hata tipleri `FileAnalyzerException` sınıfından türer; arayüz bilinen hataları bu temel sınıfla yakalar.
+- Loglama .NET'in `ILogger<T>` arayüzüyle yapılır; Serilog dosyaya yazar (`Logs/log_yyyyMMdd.txt`, format `[yyyy-MM-dd HH:mm:ss] LEVEL - mesaj`). Log mesajlarında string interpolation değil, mesaj şablonu (`{Property}`) kullanılır.
+- `FileAnalyzerOptions` Core'dadır ama ayar okuma ve `DocumentFolderService` kaydı uygulama projesinin (`Program.cs`) işidir; Core, Configuration paketlerine bağımlı değildir.
 
 ## Analiz kuralları
 
@@ -109,7 +111,7 @@ v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 
 - [x] Adım 1: Core / ConsoleApp / Tests ayrımı ve .NET 10 geçişi (ConsoleApp, `OpenFileDialog` için geçici olarak `net10.0-windows` hedefliyor).
 - [x] Adım 2: Core servisleri (değişmez sonuçlar, `DocumentAnalysisService`, `DocumentFolderService`, okuyucuların otomatik kaydı, nullable).
-- [ ] Adım 3: `appsettings.json`, DI host, Serilog.
+- [x] Adım 3: `appsettings.json`, DI host, Serilog.
 - [ ] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırılır, `net10.0` hedeflenir).
 - [ ] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
 - [ ] Adım 6: Analizör, factory ve klasör servisi için unit testler.
