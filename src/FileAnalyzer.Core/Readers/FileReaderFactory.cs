@@ -8,12 +8,14 @@ namespace FileAnalyzer.Core.Readers
 {
     public class FileReaderFactory
     {
-        private readonly List<IFileReader> _readers = new List<IFileReader>
+        private readonly IReadOnlyList<IFileReader> _readers;
+
+        public FileReaderFactory(IEnumerable<IFileReader> readers)
         {
-            new TxtFileReader(),
-            new DocxFileReader(),
-            new PdfFileReader()
-        };
+            _readers = readers
+                .OrderBy(reader => reader.SupportedExtension, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
 
         public IEnumerable<string> SupportedExtensions =>
             _readers.Select(reader => reader.SupportedExtension);

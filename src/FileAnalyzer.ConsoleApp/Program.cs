@@ -1,13 +1,12 @@
-﻿using System;
-using System.Linq;
-using System.Text;
-using System.Windows.Forms;
-using FileAnalyzer.ConsoleApp.Logging;
+﻿using FileAnalyzer.ConsoleApp.Logging;
 using FileAnalyzer.ConsoleApp.Reporting;
 using FileAnalyzer.Core.Analysis;
+using FileAnalyzer.Core.DependencyInjection;
 using FileAnalyzer.Core.Exceptions;
 using FileAnalyzer.Core.Models;
 using FileAnalyzer.Core.Readers;
+using Microsoft.Extensions.DependencyInjection;
+using System.Text;
 
 
 
@@ -41,8 +40,12 @@ namespace FileAnalyzer.ConsoleApp
 
         private static void Run(ILogger logger)
         {
-            var factory = new FileReaderFactory();
-            var analysisService = new DocumentAnalysisService(factory, new TextAnalyzer(), new PunctuationAnalyzer());
+            using ServiceProvider services = new ServiceCollection()
+                .AddFileAnalyzerCore()
+                .BuildServiceProvider();
+
+            var factory = services.GetRequiredService<FileReaderFactory>();
+            var analysisService = services.GetRequiredService<DocumentAnalysisService>();
 
             string filePath = SelectFile(factory);
             if (filePath == null)

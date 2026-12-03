@@ -1,7 +1,8 @@
 ﻿using FileAnalyzer.Core.Analysis;
 using FileAnalyzer.Core.Exceptions;
 using FileAnalyzer.Core.Models;
-using FileAnalyzer.Core.Readers;
+using Microsoft.Extensions.DependencyInjection;
+using FileAnalyzer.Core.DependencyInjection;
 
 namespace FileAnalyzer.Core.Tests;
 
@@ -10,8 +11,10 @@ public class DocumentAnalysisServiceTests : IDisposable
     private readonly string _folder =
         Path.Combine(Path.GetTempPath(), "FileAnalyzerTests", Guid.NewGuid().ToString());
 
-    private readonly DocumentAnalysisService _service =
-        new(new FileReaderFactory(), new TextAnalyzer(), new PunctuationAnalyzer());
+    private readonly DocumentAnalysisService _service = new ServiceCollection()
+    .AddFileAnalyzerCore()
+    .BuildServiceProvider()
+    .GetRequiredService<DocumentAnalysisService>();
 
     public DocumentAnalysisServiceTests()
     {
