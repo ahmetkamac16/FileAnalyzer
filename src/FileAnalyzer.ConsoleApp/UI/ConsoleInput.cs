@@ -22,5 +22,17 @@
                 Console.WriteLine($"Invalid input. Please enter a number between 0 and {maxOption}.");
             }
         }
+
+        public static void WaitForKeyToExit()
+        {
+            if (Console.IsInputRedirected)
+            {
+                return;
+            }
+
+            Console.WriteLine();
+            Console.WriteLine("Press any key to exit...");
+            Console.ReadKey(intercept: true);
+        }
     }
 }

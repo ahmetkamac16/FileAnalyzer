@@ -33,13 +33,13 @@ namespace FileAnalyzer.ConsoleApp
             {
                 Console.WriteLine($"Configuration error: {ex.Message}");
                 Log.Fatal(ex, "Invalid configuration.");
-                WaitForExit();
+                ConsoleInput.WaitForKeyToExit();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Unexpected error: {ex.Message}");
                 Log.Fatal(ex, "Unexpected error occurred.");
-                WaitForExit();
+                ConsoleInput.WaitForKeyToExit();
             }
             finally
             {
@@ -73,13 +73,6 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddSingleton<FileAnalyzerApp>();
 
             return builder.Build();
-        }
-
-        private static void WaitForExit()
-        {
-            Console.WriteLine();
-            Console.WriteLine("Press any key to exit...");
-            Console.ReadKey();
         }
     }
 }

@@ -37,6 +37,7 @@ namespace FileAnalyzer.ConsoleApp
         {
             if (!PrepareDocumentsFolder())
             {
+                ConsoleInput.WaitForKeyToExit();
                 return;
             }
 
@@ -48,10 +49,19 @@ namespace FileAnalyzer.ConsoleApp
                     return;
                 }
 
-                DocumentInfo? document = SelectDocument(extensions);
-                if (document != null)
+                try
                 {
-                    AnalyzeDocument(document);
+                    DocumentInfo? document = SelectDocument(extensions);
+                    if (document != null)
+                    {
+                        AnalyzeDocument(document);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine();
+                    Console.WriteLine("An unexpected error occurred. Details were written to the log file.");
+                    _logger.LogError(ex, "Unexpected error while processing {Extensions}", string.Join(", ", extensions));
                 }
             }
         }
