@@ -10,6 +10,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
+using FileAnalyzer.Core.Analysis;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FileAnalyzer.ConsoleApp
 {
@@ -63,6 +65,13 @@ namespace FileAnalyzer.ConsoleApp
                 .Bind(builder.Configuration.GetSection(FileAnalyzerOptions.SectionName))
                 .Validate(options => !string.IsNullOrWhiteSpace(options.DocumentsFolder),
                     $"'{FileAnalyzerOptions.SectionName}:DocumentsFolder' must be set in appsettings.json.");
+
+            builder.Services.Replace(ServiceDescriptor.Singleton(services =>
+            {
+                FileAnalyzerOptions options = services.GetRequiredService<IOptions<FileAnalyzerOptions>>().Value;
+                IEnumerable<string> stopWords = options.StopWords.Count > 0 ? options.StopWords : StopWords.Default;
+                return new TextAnalyzer(stopWords);
+            }));
 
             builder.Services.AddSingleton(services =>
                 new DocumentFolderService(services.GetRequiredService<IOptions<FileAnalyzerOptions>>().Value.DocumentsFolder));

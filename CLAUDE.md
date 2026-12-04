@@ -76,7 +76,7 @@ FileAnalyzer.slnx
 
 - Kelimeler Türkçe kültürle (`tr-TR`) küçük harfe çevrilir; `Kitap` ve `kitap` aynı kelimedir.
 - Kesme işaretinden sonraki ek atılır (`Bursa'ya` → `bursa`).
-- Sayılar ve bağlaçlar (stop words) kelime sayımına dahil edilmez.
+- Sayılar ve bağlaçlar (stop words) kelime sayımına dahil edilmez. Bağlaç listesi `appsettings.json` içindeki `FileAnalyzer:StopWords` dizisinden okunur; liste yoksa veya boşsa `StopWords.Default` kullanılır.
 - Kelime frekansları önce sayıya göre azalan, eşitlikte Türkçe alfabetik sıralanır.
 - "Tekrar eden kelime", sayısı birden büyük olan kelimedir.
 - Noktalama işareti, `char.IsPunctuation` için true dönen her karakterdir.

@@ -18,7 +18,7 @@ namespace FileAnalyzer.Core.DependencyInjection
             }
 
             services.AddSingleton<FileReaderFactory>();
-            services.AddSingleton<TextAnalyzer>();
+            services.AddSingleton(_ => new TextAnalyzer(StopWords.Default));
             services.AddSingleton<PunctuationAnalyzer>();
             services.AddSingleton<DocumentAnalysisService>();
 
