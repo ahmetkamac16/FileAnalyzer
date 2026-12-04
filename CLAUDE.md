@@ -71,6 +71,7 @@ FileAnalyzer.slnx
 - Loglama .NET'in `ILogger<T>` arayüzüyle yapılır; Serilog dosyaya yazar (`Logs/log_yyyyMMdd.txt`, format `[yyyy-MM-dd HH:mm:ss] LEVEL - mesaj`). Log mesajlarında string interpolation değil, mesaj şablonu (`{Property}`) kullanılır.
 - `FileAnalyzerOptions` Core'dadır ama ayar okuma ve `DocumentFolderService` kaydı uygulama projesinin (`Program.cs`) işidir; Core, Configuration paketlerine bağımlı değildir.
 - `Program.cs` yalnızca host'u kurar; konsol akışını (menü döngüsü) `FileAnalyzerApp` yönetir. Menü bileşenleri `ConsoleApp/UI` altındadır ve geçersiz girişte tekrar sorar.
+- Analiz sonuçları `IResultExporter` ile dışa aktarılır (şu an `JsonResultExporter`). Yeni bir format için yalnızca yeni bir exporter sınıfı yazılır ve DI kaydı değiştirilir. Çıktı klasörü `FileAnalyzer:ExportFolder` ayarından gelir.
 
 ## Analiz kuralları
 

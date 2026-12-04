@@ -64,7 +64,9 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddOptions<FileAnalyzerOptions>()
                 .Bind(builder.Configuration.GetSection(FileAnalyzerOptions.SectionName))
                 .Validate(options => !string.IsNullOrWhiteSpace(options.DocumentsFolder),
-                    $"'{FileAnalyzerOptions.SectionName}:DocumentsFolder' must be set in appsettings.json.");
+                    $"'{FileAnalyzerOptions.SectionName}:DocumentsFolder' must be set in appsettings.json.")
+                .Validate(options => !string.IsNullOrWhiteSpace(options.ExportFolder),
+                    $"'{FileAnalyzerOptions.SectionName}:ExportFolder' must be set in appsettings.json.");
 
             builder.Services.Replace(ServiceDescriptor.Singleton(services =>
             {

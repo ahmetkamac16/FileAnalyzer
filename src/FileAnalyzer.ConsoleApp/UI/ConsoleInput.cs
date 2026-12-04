@@ -34,5 +34,31 @@
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(intercept: true);
         }
+
+        public static bool Confirm(string question)
+        {
+            while (true)
+            {
+                Console.Write($"{question} (y/n): ");
+                string? input = Console.ReadLine();
+
+                if (input == null)
+                {
+                    return false;
+                }
+
+                switch (input.Trim().ToLowerInvariant())
+                {
+                    case "y":
+                    case "yes":
+                        return true;
+                    case "n":
+                    case "no":
+                        return false;
+                }
+
+                Console.WriteLine("Invalid input. Please enter 'y' or 'n'.");
+            }
+        }
     }
 }

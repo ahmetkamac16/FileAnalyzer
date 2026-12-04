@@ -1,4 +1,5 @@
 ﻿using FileAnalyzer.Core.Analysis;
+using FileAnalyzer.Core.Export;
 using FileAnalyzer.Core.Readers;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,6 +22,7 @@ namespace FileAnalyzer.Core.DependencyInjection
             services.AddSingleton(_ => new TextAnalyzer(StopWords.Default));
             services.AddSingleton<PunctuationAnalyzer>();
             services.AddSingleton<DocumentAnalysisService>();
+            services.AddSingleton<IResultExporter, JsonResultExporter>();
 
             return services;
         }

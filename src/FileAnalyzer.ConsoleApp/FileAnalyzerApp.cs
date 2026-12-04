@@ -5,6 +5,9 @@ using FileAnalyzer.Core.Documents;
 using FileAnalyzer.Core.Exceptions;
 using FileAnalyzer.Core.Models;
 using Microsoft.Extensions.Logging;
+using FileAnalyzer.Core.Export;
+using FileAnalyzer.Core.Options;
+using Microsoft.Extensions.Options;
 
 namespace FileAnalyzer.ConsoleApp
 {
@@ -16,6 +19,8 @@ namespace FileAnalyzer.ConsoleApp
         private readonly DocumentSelectionMenu _documentMenu;
         private readonly ConsoleReporter _reporter;
         private readonly ILogger<FileAnalyzerApp> _logger;
+        private readonly IResultExporter _exporter;
+        private readonly string _exportFolder;
 
         public FileAnalyzerApp(
             DocumentFolderService folderService,
@@ -23,6 +28,8 @@ namespace FileAnalyzer.ConsoleApp
             ExtensionMenu extensionMenu,
             DocumentSelectionMenu documentMenu,
             ConsoleReporter reporter,
+            IResultExporter exporter,
+            IOptions<FileAnalyzerOptions> options,
             ILogger<FileAnalyzerApp> logger)
         {
             _folderService = folderService;
@@ -31,6 +38,8 @@ namespace FileAnalyzer.ConsoleApp
             _documentMenu = documentMenu;
             _reporter = reporter;
             _logger = logger;
+            _exporter = exporter;
+            _exportFolder = options.Value.ExportFolder;
         }
 
         public void Run()
@@ -133,11 +142,33 @@ namespace FileAnalyzer.ConsoleApp
 
                 Console.WriteLine();
                 _reporter.Report(result);
+                OfferExport(result);
             }
             catch (FileAnalyzerException ex)
             {
                 ShowError(ex);
                 _logger.LogError(ex, "Failed to analyze file: {FileName}", document.Name);
+            }
+        }
+
+        private void OfferExport(AnalysisResult result)
+        {
+            Console.WriteLine();
+            if (!ConsoleInput.Confirm($"Export the result as {_exporter.FormatName}?"))
+            {
+                return;
+            }
+
+            try
+            {
+                string exportPath = _exporter.Export(result, _exportFolder);
+                Console.WriteLine($"Result exported: {exportPath}");
+                _logger.LogInformation("Result exported: {ExportPath}", exportPath);
+            }
+            catch (FileAnalyzerException ex)
+            {
+                ShowError(ex);
+                _logger.LogError(ex, "Failed to export result for {FileName}", Path.GetFileName(result.FilePath));
             }
         }
 
