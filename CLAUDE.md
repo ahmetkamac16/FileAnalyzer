@@ -116,6 +116,6 @@ v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 - [x] Adım 3: `appsettings.json`, DI host, Serilog.
 - [x] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırıldı, `net10.0` hedefleniyor).
 - [x] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
-- [ ] Adım 6: Analizör, factory ve klasör servisi için unit testler.
+- [x] Adım 6: Analiz kuralları, factory ve okuyucular için unit testler (46 test).
 - [ ] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
 - [ ] Adım 8: README güncellemesi, örnek çıktı, pull request.
