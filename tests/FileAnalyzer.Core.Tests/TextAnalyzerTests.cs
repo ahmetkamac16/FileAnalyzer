@@ -5,7 +5,7 @@ namespace FileAnalyzer.Core.Tests;
 
 public class TextAnalyzerTests
 {
-    private readonly TextAnalyzer _analyzer = new();
+    private readonly TextAnalyzer _analyzer = new(StopWords.Default);
 
     [Fact]
     public void Analyze_DifferentCasing_CountsAsSameWord()
@@ -89,5 +89,25 @@ public class TextAnalyzerTests
         WordAnalysisResult result = _analyzer.Analyze("elma elma armut");
 
         Assert.Equal(new[] { new WordFrequency("elma", 2) }, result.RepeatedWords);
+    }
+    
+    [Fact]
+    public void Analyze_CustomStopWords_AreExcluded()
+    {
+        var analyzer = new TextAnalyzer(new[] { "elma" });
+
+        WordAnalysisResult result = analyzer.Analyze("elma ve armut");
+
+        Assert.Equal(new[] { "armut", "ve" }, result.Frequencies.Select(f => f.Word));
+    }
+
+    [Fact]
+    public void Constructor_StopWords_AreTrimmedAndLowercasedWithTurkishRules()
+    {
+        var analyzer = new TextAnalyzer(new[] { "  İLE " });
+
+        WordAnalysisResult result = analyzer.Analyze("elma ile armut");
+
+        Assert.Equal(new[] { "armut", "elma" }, result.Frequencies.Select(f => f.Word));
     }
 }

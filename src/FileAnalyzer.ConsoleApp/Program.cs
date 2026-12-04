@@ -10,6 +10,8 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Serilog;
+using FileAnalyzer.Core.Analysis;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FileAnalyzer.ConsoleApp
 {
@@ -62,7 +64,16 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddOptions<FileAnalyzerOptions>()
                 .Bind(builder.Configuration.GetSection(FileAnalyzerOptions.SectionName))
                 .Validate(options => !string.IsNullOrWhiteSpace(options.DocumentsFolder),
-                    $"'{FileAnalyzerOptions.SectionName}:DocumentsFolder' must be set in appsettings.json.");
+                    $"'{FileAnalyzerOptions.SectionName}:DocumentsFolder' must be set in appsettings.json.")
+                .Validate(options => !string.IsNullOrWhiteSpace(options.ExportFolder),
+                    $"'{FileAnalyzerOptions.SectionName}:ExportFolder' must be set in appsettings.json.");
+
+            builder.Services.Replace(ServiceDescriptor.Singleton(services =>
+            {
+                FileAnalyzerOptions options = services.GetRequiredService<IOptions<FileAnalyzerOptions>>().Value;
+                IEnumerable<string> stopWords = options.StopWords.Count > 0 ? options.StopWords : StopWords.Default;
+                return new TextAnalyzer(stopWords);
+            }));
 
             builder.Services.AddSingleton(services =>
                 new DocumentFolderService(services.GetRequiredService<IOptions<FileAnalyzerOptions>>().Value.DocumentsFolder));
@@ -70,7 +81,9 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddSingleton<ConsoleReporter>();
             builder.Services.AddSingleton<ExtensionMenu>();
             builder.Services.AddSingleton<DocumentSelectionMenu>();
+            builder.Services.AddSingleton<BatchSummaryReporter>();
             builder.Services.AddSingleton<FileAnalyzerApp>();
+            builder.Services.AddSingleton<ExportMenu>();
 
             return builder.Build();
         }

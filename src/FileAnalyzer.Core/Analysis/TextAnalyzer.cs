@@ -14,6 +14,15 @@ namespace FileAnalyzer.Core.Analysis
 
         private static readonly CultureInfo TurkishCulture = new CultureInfo("tr-TR");
         private static readonly StringComparer TurkishComparer = StringComparer.Create(TurkishCulture, ignoreCase: false);
+        private readonly HashSet<string> _stopWords;
+
+        public TextAnalyzer(IEnumerable<string> stopWords)
+        {
+            _stopWords = new HashSet<string>(
+                stopWords
+                    .Where(word => !string.IsNullOrWhiteSpace(word))
+                    .Select(word => word.Trim().ToLower(TurkishCulture)));
+        }
 
         public WordAnalysisResult Analyze(string text)
         {
@@ -23,7 +32,7 @@ namespace FileAnalyzer.Core.Analysis
             {
                 string word = NormalizeWord(match.Value);
 
-                if (IsNumber(word) || StopWords.Contains(word))
+                if (IsNumber(word) || _stopWords.Contains(word))
                 {
                     continue;
                 }

@@ -4,7 +4,7 @@ namespace FileAnalyzer.ConsoleApp.UI
 {
     public class DocumentSelectionMenu
     {
-        public DocumentInfo? Show(IReadOnlyList<DocumentInfo> documents)
+        public IReadOnlyList<DocumentInfo>? Show(IReadOnlyList<DocumentInfo> documents)
         {
             int nameWidth = documents.Max(document => document.Name.Length);
 
@@ -15,11 +15,26 @@ namespace FileAnalyzer.ConsoleApp.UI
                 Console.WriteLine(
                     $"{i + 1}) {document.Name.PadRight(nameWidth)}  {FormatSize(document.SizeInBytes),8}  {document.LastModified:yyyy-MM-dd HH:mm}");
             }
+
+            bool canAnalyzeAll = documents.Count > 1;
+            int analyzeAllOption = documents.Count + 1;
+
+            if (canAnalyzeAll)
+            {
+                Console.WriteLine($"{analyzeAllOption}) Analyze all");
+            }
             Console.WriteLine("0) Back");
 
-            int choice = ConsoleInput.ReadChoice(documents.Count);
+            int choice = ConsoleInput.ReadChoice(canAnalyzeAll ? analyzeAllOption : documents.Count);
 
-            return choice == 0 ? null : documents[choice - 1];
+            if (choice == 0)
+            {
+                return null;
+            }
+
+            return choice == analyzeAllOption
+                ? documents
+                : new[] { documents[choice - 1] };
         }
 
         private static string FormatSize(long sizeInBytes)

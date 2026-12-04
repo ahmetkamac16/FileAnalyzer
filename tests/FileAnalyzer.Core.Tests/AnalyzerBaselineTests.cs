@@ -10,8 +10,7 @@ public class AnalyzerBaselineTests
     [Fact]
     public void TextAnalyzer_ExcludesStopWordsAndNumbers_AndSortsByFrequency()
     {
-        var result = new TextAnalyzer().Analyze(SampleText);
-
+        var result = new TextAnalyzer(StopWords.Default).Analyze(SampleText);
         Assert.Equal(3, result.TotalWordCount);
         Assert.Equal(2, result.DistinctWordCount);
         Assert.Equal(

@@ -71,12 +71,14 @@ FileAnalyzer.slnx
 - Loglama .NET'in `ILogger<T>` arayüzüyle yapılır; Serilog dosyaya yazar (`Logs/log_yyyyMMdd.txt`, format `[yyyy-MM-dd HH:mm:ss] LEVEL - mesaj`). Log mesajlarında string interpolation değil, mesaj şablonu (`{Property}`) kullanılır.
 - `FileAnalyzerOptions` Core'dadır ama ayar okuma ve `DocumentFolderService` kaydı uygulama projesinin (`Program.cs`) işidir; Core, Configuration paketlerine bağımlı değildir.
 - `Program.cs` yalnızca host'u kurar; konsol akışını (menü döngüsü) `FileAnalyzerApp` yönetir. Menü bileşenleri `ConsoleApp/UI` altındadır ve geçersiz girişte tekrar sorar.
+- Analiz sonuçları `IResultExporter` ile dışa aktarılır. Exporter'lar da okuyucular gibi assembly taramasıyla otomatik kaydedilir; dışa aktarma menüsü kayıtlı exporter'lardan üretilir. Yeni bir format için yalnızca yeni bir exporter sınıfı yazılır. Çıktı klasörü `FileAnalyzer:ExportFolder` ayarından gelir. (Şu an JSON ve CSV.)
+- Toplu analiz `BatchAnalysisService` ile yapılır; `DocumentAnalysisService` her dosya için tekrar kullanılır. Bilinen hatalar (`FileAnalyzerException`) dosyayı atlatır, işlem durmaz; atlanan dosyalar sonuçta ve logda (WARN) yer alır.
 
 ## Analiz kuralları
 
 - Kelimeler Türkçe kültürle (`tr-TR`) küçük harfe çevrilir; `Kitap` ve `kitap` aynı kelimedir.
 - Kesme işaretinden sonraki ek atılır (`Bursa'ya` → `bursa`).
-- Sayılar ve bağlaçlar (stop words) kelime sayımına dahil edilmez.
+- Sayılar ve bağlaçlar (stop words) kelime sayımına dahil edilmez. Bağlaç listesi `appsettings.json` içindeki `FileAnalyzer:StopWords` dizisinden okunur; liste yoksa veya boşsa `StopWords.Default` kullanılır.
 - Kelime frekansları önce sayıya göre azalan, eşitlikte Türkçe alfabetik sıralanır.
 - "Tekrar eden kelime", sayısı birden büyük olan kelimedir.
 - Noktalama işareti, `char.IsPunctuation` için true dönen her karakterdir.
@@ -117,5 +119,5 @@ v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 - [x] Adım 4: Konsol menüleri (`OpenFileDialog` kaldırıldı, `net10.0` hedefleniyor).
 - [x] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
 - [x] Adım 6: Analiz kuralları, factory ve okuyucular için unit testler (46 test).
-- [ ] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
+- [x] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
 - [ ] Adım 8: README güncellemesi, örnek çıktı, pull request.
