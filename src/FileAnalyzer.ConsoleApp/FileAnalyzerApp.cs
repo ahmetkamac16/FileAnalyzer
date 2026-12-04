@@ -18,6 +18,8 @@ namespace FileAnalyzer.ConsoleApp
         private readonly ExtensionMenu _extensionMenu;
         private readonly DocumentSelectionMenu _documentMenu;
         private readonly ConsoleReporter _reporter;
+        private readonly BatchAnalysisService _batchAnalysisService;
+        private readonly BatchSummaryReporter _batchReporter;
         private readonly ILogger<FileAnalyzerApp> _logger;
         private readonly ExportMenu _exportMenu;
         private readonly string _exportFolder;
@@ -29,6 +31,8 @@ namespace FileAnalyzer.ConsoleApp
             DocumentSelectionMenu documentMenu,
             ConsoleReporter reporter,
             ExportMenu exportMenu,
+            BatchAnalysisService batchAnalysisService,
+            BatchSummaryReporter batchReporter,
             IOptions<FileAnalyzerOptions> options,
             ILogger<FileAnalyzerApp> logger)
         {
@@ -37,6 +41,8 @@ namespace FileAnalyzer.ConsoleApp
             _extensionMenu = extensionMenu;
             _documentMenu = documentMenu;
             _reporter = reporter;
+            _batchAnalysisService = batchAnalysisService;
+            _batchReporter = batchReporter;
             _logger = logger;
             _exportMenu = exportMenu;
             _exportFolder = options.Value.ExportFolder;
@@ -60,10 +66,20 @@ namespace FileAnalyzer.ConsoleApp
 
                 try
                 {
-                    DocumentInfo? document = SelectDocument(extensions);
-                    if (document != null)
+                    IReadOnlyList<DocumentInfo>? selected = SelectDocuments(extensions);
+
+                    if (selected == null)
                     {
-                        AnalyzeDocument(document);
+                        continue;
+                    }
+
+                    if (selected.Count == 1)
+                    {
+                        AnalyzeDocument(selected[0]);
+                    }
+                    else
+                    {
+                        AnalyzeAll(selected);
                     }
                 }
                 catch (Exception ex)
@@ -96,7 +112,7 @@ namespace FileAnalyzer.ConsoleApp
             }
         }
 
-        private DocumentInfo? SelectDocument(IReadOnlyList<string> extensions)
+        private IReadOnlyList<DocumentInfo>? SelectDocuments(IReadOnlyList<string> extensions)
         {
             IReadOnlyList<DocumentInfo> documents;
 
@@ -149,6 +165,25 @@ namespace FileAnalyzer.ConsoleApp
                 ShowError(ex);
                 _logger.LogError(ex, "Failed to analyze file: {FileName}", document.Name);
             }
+        }
+
+        private void AnalyzeAll(IReadOnlyList<DocumentInfo> documents)
+        {
+            _logger.LogInformation("Batch analysis started for {DocumentCount} documents", documents.Count);
+
+            BatchAnalysisResult batch = _batchAnalysisService.Analyze(documents.Select(document => document.FullPath));
+
+            foreach (SkippedDocument skipped in batch.Skipped)
+            {
+                _logger.LogWarning(skipped.Error, "Skipped in batch analysis: {FileName}", Path.GetFileName(skipped.FilePath));
+            }
+
+            _logger.LogInformation(
+                "Batch analysis completed: {AnalyzedCount} analyzed, {SkippedCount} skipped, {WordCount} words",
+                batch.AnalyzedCount, batch.Skipped.Count, batch.TotalWordCount);
+
+            Console.WriteLine();
+            _batchReporter.Report(batch);
         }
 
         private void OfferExport(AnalysisResult result)

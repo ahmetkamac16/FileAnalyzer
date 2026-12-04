@@ -81,6 +81,7 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddSingleton<ConsoleReporter>();
             builder.Services.AddSingleton<ExtensionMenu>();
             builder.Services.AddSingleton<DocumentSelectionMenu>();
+            builder.Services.AddSingleton<BatchSummaryReporter>();
             builder.Services.AddSingleton<FileAnalyzerApp>();
             builder.Services.AddSingleton<ExportMenu>();
 

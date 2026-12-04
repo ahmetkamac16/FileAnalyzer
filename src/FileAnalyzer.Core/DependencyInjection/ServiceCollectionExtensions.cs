@@ -16,6 +16,7 @@ namespace FileAnalyzer.Core.DependencyInjection
             services.AddSingleton(_ => new TextAnalyzer(StopWords.Default));
             services.AddSingleton<PunctuationAnalyzer>();
             services.AddSingleton<DocumentAnalysisService>();
+            services.AddSingleton<BatchAnalysisService>();
 
             return services;
         }
