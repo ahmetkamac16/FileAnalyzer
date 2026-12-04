@@ -2,6 +2,7 @@
 using FileAnalyzer.Core.DependencyInjection;
 using FileAnalyzer.Core.Readers;
 using Microsoft.Extensions.DependencyInjection;
+using FileAnalyzer.Core.Export;
 
 namespace FileAnalyzer.Core.Tests;
 
@@ -25,5 +26,13 @@ public class ServiceCollectionExtensionsTests
         var service = _provider.GetRequiredService<DocumentAnalysisService>();
 
         Assert.NotNull(service);
+    }
+
+    [Fact]
+    public void AddFileAnalyzerCore_RegistersResultExportersAutomatically()
+    {
+        var exporters = _provider.GetServices<IResultExporter>();
+
+        Assert.Contains(exporters, exporter => exporter is JsonResultExporter);
     }
 }

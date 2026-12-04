@@ -19,7 +19,7 @@ namespace FileAnalyzer.ConsoleApp
         private readonly DocumentSelectionMenu _documentMenu;
         private readonly ConsoleReporter _reporter;
         private readonly ILogger<FileAnalyzerApp> _logger;
-        private readonly IResultExporter _exporter;
+        private readonly ExportMenu _exportMenu;
         private readonly string _exportFolder;
 
         public FileAnalyzerApp(
@@ -28,7 +28,7 @@ namespace FileAnalyzer.ConsoleApp
             ExtensionMenu extensionMenu,
             DocumentSelectionMenu documentMenu,
             ConsoleReporter reporter,
-            IResultExporter exporter,
+            ExportMenu exportMenu,
             IOptions<FileAnalyzerOptions> options,
             ILogger<FileAnalyzerApp> logger)
         {
@@ -38,7 +38,7 @@ namespace FileAnalyzer.ConsoleApp
             _documentMenu = documentMenu;
             _reporter = reporter;
             _logger = logger;
-            _exporter = exporter;
+            _exportMenu = exportMenu;
             _exportFolder = options.Value.ExportFolder;
         }
 
@@ -153,22 +153,23 @@ namespace FileAnalyzer.ConsoleApp
 
         private void OfferExport(AnalysisResult result)
         {
-            Console.WriteLine();
-            if (!ConsoleInput.Confirm($"Export the result as {_exporter.FormatName}?"))
+            IResultExporter? exporter = _exportMenu.Show();
+            if (exporter == null)
             {
                 return;
             }
 
             try
             {
-                string exportPath = _exporter.Export(result, _exportFolder);
+                string exportPath = exporter.Export(result, _exportFolder);
                 Console.WriteLine($"Result exported: {exportPath}");
-                _logger.LogInformation("Result exported: {ExportPath}", exportPath);
+                _logger.LogInformation("Result exported as {Format}: {ExportPath}", exporter.FormatName, exportPath);
             }
             catch (FileAnalyzerException ex)
             {
                 ShowError(ex);
-                _logger.LogError(ex, "Failed to export result for {FileName}", Path.GetFileName(result.FilePath));
+                _logger.LogError(ex, "Failed to export result as {Format} for {FileName}",
+                    exporter.FormatName, Path.GetFileName(result.FilePath));
             }
         }
 

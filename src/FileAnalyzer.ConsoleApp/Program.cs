@@ -82,6 +82,7 @@ namespace FileAnalyzer.ConsoleApp
             builder.Services.AddSingleton<ExtensionMenu>();
             builder.Services.AddSingleton<DocumentSelectionMenu>();
             builder.Services.AddSingleton<FileAnalyzerApp>();
+            builder.Services.AddSingleton<ExportMenu>();
 
             return builder.Build();
         }
