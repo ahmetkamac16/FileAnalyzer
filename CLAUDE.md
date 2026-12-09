@@ -120,4 +120,4 @@ v2 geçişi devam ediyor (hedef: ödev dokümanındaki gereksinimler).
 - [x] Adım 5: Hata senaryoları (erişilemeyen klasör, boş / bozuk / silinmiş dosya).
 - [x] Adım 6: Analiz kuralları, factory ve okuyucular için unit testler (46 test).
 - [x] Adım 7: Opsiyoneller: bağlaçlar config'den, JSON/CSV dışa aktarma, toplu özet.
-- [ ] Adım 8: README güncellemesi, örnek çıktı, pull request.
+- [x] Adım 8: README güncellemesi, örnek çıktı.

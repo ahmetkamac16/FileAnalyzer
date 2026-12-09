@@ -1,33 +1,101 @@
 # FileAnalyzer
 
-## Project Overview
-
-FileAnalyzer is a C# console application that extracts text from `.txt`, `.docx`, and `.pdf` files and reports word and punctuation statistics. Each run opens a Windows file picker for selecting one file. A reader extracts the text from the selected format, then the same analysis pipeline processes it.
+FileAnalyzer is a .NET 10 console application that analyzes `.txt`, `.docx` and `.pdf` documents in a configured folder and reports word and punctuation statistics. The analysis logic lives in a separate class library (`FileAnalyzer.Core`) so it can be reused by other front ends, such as a WinForms application or a worker service.
 
 ## Features
 
-| File type | Reader | Content extracted |
-| --- | --- | --- |
-| `.txt` | `TxtFileReader` | Plain text using UTF-8 as the default encoding |
-| `.docx` | `DocxFileReader` | Paragraphs in the main body of the Word document |
-| `.pdf` | `PdfFileReader` | Text that can be extracted from the pages. Image-only scans require OCR before analysis. |
+- **Documents folder from configuration.** The folder is read from `appsettings.json`. If it does not exist, the application creates it and asks you to add documents.
+- **Numbered menus.** Choose a file type, pick a document from a list that shows name, size and last modified date, and return to the menu after each analysis. Invalid input never crashes the application; you are asked again.
+- **Supported formats.** `.txt`, `.docx` and `.pdf`. The extension menu is generated from the registered readers, so a new reader appears in the menu automatically.
+- **Word analysis.**
+  - Total and distinct word counts
+  - Repeated words sorted from the most to the least frequent (ties in Turkish alphabetical order)
+  - Case-insensitive with Turkish rules (`Kitap` = `kitap`, `IRMAK` → `ırmak`)
+  - Suffixes after an apostrophe are removed (`Bursa'ya` → `bursa`)
+  - Numbers and conjunctions (`ve`, `ile`, `ama`, `ancak`, ...) are excluded; the conjunction list is configurable
+- **Punctuation analysis.** Each punctuation mark and how many times it occurs.
+- **Batch summary.** "Analyze all" analyzes every listed document and shows a per-file table, totals and the top 10 words across all documents. Invalid files are skipped and reported without stopping the batch.
+- **Export.** After a single-document analysis the result can be exported as **JSON** or **CSV**.
+- **Error handling and logging.** Inaccessible folders, empty, corrupt or deleted files show a clear message and the user returns to the menu. Important operations and errors are written to daily log files with Serilog.
 
-- **Word analysis.** The analyzer lowercases words using Turkish culture rules (`tr-TR`) and strips suffixes after an apostrophe in words such as `Bursa’ya`. It excludes tokens made up entirely of digits and Turkish stop words such as `ve`, `ile`, and `ama` from the word counts. The stop word list is defined in [`StopWords.cs`](Analysis/StopWords.cs).
-- **Word statistics.** The report shows total and distinct word counts after filtering. It lists words that occur at least twice in descending order of frequency, with ties sorted in Turkish alphabetical order.
-- **Punctuation analysis.** The analyzer counts each punctuation character in the extracted text, including apostrophes used to separate suffixes.
-- **Error handling.** The console shows separate messages for unsupported file extensions and read failures. For read failures, it also displays the underlying error message when available.
-- **Logging.** The application records file selection, reading, analysis, and errors at the `INFO` or `ERROR` level in `Logs/log_yyyy-MM-dd.txt`. It searches upward from the executable directory for a `.csproj` file and uses the `Logs/` folder in the first matching directory. If the search finds none, it uses a `Logs/` folder next to the executable.
+## Requirements
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- Visual Studio 2026 (or any editor with `.slnx` support), or the `dotnet` CLI
+- Git
+
+## Getting Started
+
+```bash
+git clone https://github.com/ahmetkamac16/FileAnalyzer.git
+cd FileAnalyzer
+```
+
+**Visual Studio**
+
+1. Open `FileAnalyzer.slnx`.
+2. Set `FileAnalyzer.ConsoleApp` as the startup project.
+3. Press `Ctrl+F5`.
+
+**Command line**
+
+```bash
+dotnet build FileAnalyzer.slnx
+dotnet run --project src/FileAnalyzer.ConsoleApp
+```
+
+On the first run the application creates `C:\FileAnalyzer\Documents`. Copy the documents you want to analyze into that folder and choose a file type from the menu.
+
+## Configuration
+
+All settings are in `appsettings.json`:
+
+```json
+{
+  "FileAnalyzer": {
+    "DocumentsFolder": "C:\\FileAnalyzer\\Documents",
+    "ExportFolder": "C:\\FileAnalyzer\\Exports",
+    "StopWords": [ "ve", "ile", "ama", "ancak", "..." ]
+  }
+}
+```
+
+| Setting | Description |
+| --- | --- |
+| `DocumentsFolder` | Folder that contains the documents to analyze. Created on startup if missing. Required. |
+| `ExportFolder` | Folder where exported JSON and CSV files are written. Created on first export if missing. Required. |
+| `StopWords` | Conjunctions excluded from word counts. Matching is case-insensitive. If the list is missing or empty, the built-in list is used. |
+
+**Changing a setting**
+
+- When running from source, edit `src/FileAnalyzer.ConsoleApp/appsettings.json`. It is copied next to the executable on build.
+- When running the built executable, edit the `appsettings.json` file in the same folder as `FileAnalyzer.ConsoleApp.exe`.
+- Use absolute paths and escape backslashes in JSON (`\\`).
+- If a required setting is empty, the application stops with a configuration error. If a folder cannot be accessed (for example, a missing drive), an error message is shown and the details are written to the log.
 
 ## Usage
 
-1. Open `FileAnalyzer.slnx` from the cloned `FileAnalyzer` repository in Visual Studio and press `Ctrl+F5` to start the application.
-2. Select a `.txt`, `.docx`, or `.pdf` file in the file picker.
-3. Review the file path, word summary, repeated words, and punctuation counts in the console.
-4. Press any key to exit.
-
-Example console output for the input `Elma, elma ve armut! 123`
+Sample run with a document that contains `Elma, elma ve armut! 123`:
 
 ```text
+Select the file type you want to analyze:
+1) .docx
+2) .pdf
+3) .txt
+4) All
+0) Exit
+Your choice: 3
+
+1) mesaj.txt      3 KB  2026-12-03 12:10
+2) ornek.txt      1 KB  2026-12-03 13:52
+3) Analyze all
+0) Back
+Your choice: 2
+
+----------------------------------------
+File: C:\FileAnalyzer\Documents\ornek.txt
+----------------------------------------
+
 Word Summary (numbers and conjunctions excluded)
   Analyzed words: 3
   Distinct words: 2
@@ -38,94 +106,210 @@ Repeated Words
 Punctuation Marks
   '!'     1
   ','     1
+
+Export the result:
+1) CSV
+2) JSON
+0) Skip
+Your choice: 2
+Result exported: C:\FileAnalyzer\Exports\ornek_20261204_143210.json
+
+Select the file type you want to analyze:
+...
 ```
+
+- **Back (`0`)** in the document list returns to the file type menu.
+- **Exit (`0`)** in the file type menu closes the application.
+- **All** lists documents of every supported type.
+- **Analyze all** appears when the list contains at least two documents.
+
+### Batch summary
+
+```text
+----------------------------------------
+Batch Summary
+----------------------------------------
+
+Documents
+  File          Words  Distinct    Punct.
+  mesaj.txt       338       228       179
+  ornek.txt         3         2         2
+
+Totals
+  Analyzed documents: 2
+  Skipped documents:  1
+  ...
+
+Top 10 Words (all documents)
+  ...
+
+Skipped Documents
+  bos.txt: The file is empty or contains no readable text: C:\FileAnalyzer\Documents\bos.txt
+```
+
+## Export
+
+Exported files are named `<document>_<yyyyMMdd_HHmmss>.<json|csv>` and written to `ExportFolder`.
+
+**JSON**
+
+```json
+{
+  "fileName": "ornek.txt",
+  "filePath": "C:\\FileAnalyzer\\Documents\\ornek.txt",
+  "analyzedAt": "2026-12-04T14:32:10.123+03:00",
+  "totalWordCount": 3,
+  "distinctWordCount": 2,
+  "totalPunctuationCount": 2,
+  "words": [
+    { "word": "elma", "count": 2 },
+    { "word": "armut", "count": 1 }
+  ],
+  "punctuation": [
+    { "mark": "!", "count": 1 },
+    { "mark": ",", "count": 1 }
+  ]
+}
+```
+
+**CSV**
+
+A single table with comma separators, saved as UTF-8 with BOM. Values that contain a comma or a quote are quoted.
+
+```text
+Type,Item,Count
+Summary,TotalWords,3
+Summary,DistinctWords,2
+Summary,TotalPunctuation,2
+Word,elma,2
+Word,armut,1
+Punctuation,!,1
+Punctuation,",",1
+```
+
+> **Excel with Turkish regional settings** expects `;` as the separator, so double-clicking the file may show everything in one column. Use **Data → From Text/CSV** and choose comma as the delimiter.
+
+## Logging
+
+Logs are written by Serilog to `Logs/log_yyyyMMdd.txt` next to the executable (for example, `src/FileAnalyzer.ConsoleApp/bin/Debug/net10.0/Logs/`). A new file is created each day.
+
+```text
+[2026-12-03 12:11:57] INFO - File analyzed successfully: mesaj.txt (338 words, 228 distinct, 179 punctuation marks)
+[2026-12-03 12:12:13] ERROR - Failed to analyze file: bos.txt
+FileAnalyzer.Core.Exceptions.EmptyDocumentException: The file is empty or contains no readable text: ...
+   at FileAnalyzer.Core.Analysis.DocumentAnalysisService.Analyze(String filePath) in ...
+```
+
+Levels used: `INFO` (operations), `WARN` (files skipped in a batch), `ERROR` (failed operations, with stack trace), `FATAL` (configuration or startup errors).
+
+## Error Handling
+
+| Situation | What the user sees |
+| --- | --- |
+| Documents folder missing | Folder is created; the user is asked to add documents |
+| Documents folder inaccessible on startup | Error message and reason, details in the log; the application exits because no document can be listed. Fix the path in `appsettings.json` and restart. |
+| Documents folder removed while running | Folder is recreated; if that fails, an error is shown and the user returns to the menu |
+| No documents of the selected type | Information message; back to the menu |
+| Invalid menu input | Warning; the question is asked again |
+| File deleted after listing | `The file no longer exists` message; back to the menu |
+| Empty file | `The file is empty or contains no readable text` message |
+| Corrupt or unreadable file | `The file could not be read` message and the reason |
+| Export failure | Error message; the analysis result is still shown |
+| Missing required setting | Configuration error on startup |
+| Unexpected error | Generic message, full details in the log; back to the menu |
 
 ## Architecture
 
-The project is a single console application. Separate classes handle file reading, analysis, reporting, and logging. [`Program.cs`](Program.cs) brings these components together and controls the order of operations.
+```text
+FileAnalyzer.slnx
+├── src/FileAnalyzer.Core          Class library: readers, analysis, models, exceptions, services, exporters
+├── src/FileAnalyzer.ConsoleApp    Console UI: host setup, menus, console reporting, logging setup
+└── tests/FileAnalyzer.Core.Tests  xUnit tests for Core
+```
 
-| Stage | Component | Responsibility |
+`FileAnalyzer.Core` has no dependency on the console or any UI. It returns data and throws meaningful exceptions; the UI decides how to show them. Dependencies point in one direction only: `ConsoleApp → Core` and `Tests → Core`.
+
+### Main components
+
+| Component | Project | Responsibility |
 | --- | --- | --- |
-| File selection | `Program`, `OpenFileDialog` | Opens the dialog from the entry point marked with `[STAThread]` and builds its extension filter from `FileReaderFactory.SupportedExtensions`. |
-| Reader selection and text extraction | `FileReaderFactory`, `IFileReader` | The factory matches the extension case-insensitively. The selected reader returns the extracted text as a `string` through `ReadText`. |
-| Analysis | `TextAnalyzer`, `PunctuationAnalyzer` | Each analyzer processes the same text independently and writes its results to the shared `AnalysisResult` object. |
-| Reporting | `ConsoleReporter` | Prints the `AnalysisResult` in sections and includes words with a frequency greater than one in the repeated words list. |
-| Logging | `ILogger`, `FileLogger` | `Program` logs through `ILogger`, and `FileLogger` appends entries to the dated log file. |
+| `DocumentFolderService` | Core | Creates the documents folder and lists files by extension |
+| `DocumentAnalysisService` | Core | Reads, validates, normalizes and analyzes one document |
+| `BatchAnalysisService` | Core | Analyzes several documents, skips invalid ones and merges word counts |
+| `TextAnalyzer`, `PunctuationAnalyzer` | Core | Word and punctuation analysis rules |
+| `IFileReader`, `FileReaderFactory` | Core | Text extraction per file type, reader selection by extension |
+| `IResultExporter` (`JsonResultExporter`, `CsvResultExporter`) | Core | Writes a single-document result to a JSON or CSV file |
+| `AddFileAnalyzerCore()` | Core | Registers Core services; discovers readers and exporters automatically |
+| `Program` | ConsoleApp | Builds the generic host: configuration, dependency injection, Serilog |
+| `FileAnalyzerApp` | ConsoleApp | Menu loop, user flow and error handling |
+| `ExtensionMenu`, `DocumentSelectionMenu`, `ExportMenu`, `ConsoleInput` | ConsoleApp | Menus and safe input |
+| `ConsoleReporter`, `BatchSummaryReporter` | ConsoleApp | Console output |
 
-To add support for a file format, implement `IFileReader` and register the new reader in `FileReaderFactory`. The file picker uses that same list to include the new extension in its filter.
+### Extending
 
-## Known Limitations
+- **New file type** (for example `.csv` or `.xlsx`): add a class that implements `IFileReader` in `FileAnalyzer.Core/Readers`. It is registered automatically and appears in the file type menu. No other code changes are needed.
+- **New export format:** add a class that implements `IResultExporter` in `FileAnalyzer.Core/Export`. It is registered automatically and appears in the export menu. The existing `JsonResultExporter` and `CsvResultExporter` work this way: neither the menu nor the application flow refers to a specific format.
 
-- **Turkish casing for all words.** Words are lowercased with Turkish rules, so uppercase English words containing `I` are converted with a dotless `ı` (for example, `API` → `apı`).
-- **Hyphenated words are split.** `e-ticaret` is counted as two tokens: `e` and `ticaret`.
-- **Only apostrophe suffixes are removed.** `Ahmet'in` and `Ahmet'e` are both counted as `ahmet`, but suffixes written without an apostrophe are not stemmed (`kitap`, `kitabı`, and `kitaplar` are counted separately).
-- **Context-free stop words.** Words with several meanings, such as `ne`, `gerek`, and `ister`, are always excluded, even when they are not used as conjunctions.
-- **Text encoding.** `.txt` files are read as UTF-8. Files saved in a legacy encoding such as Windows-1254 may display incorrect Turkish characters.
-- **Scanned PDFs.** PDFs that contain only images have no text layer and produce an empty report.
-- **Word headers and footers.** Only the main body of `.docx` files is analyzed.
+## Testing
+
+```bash
+dotnet test FileAnalyzer.slnx
+```
+
+60 xUnit tests cover the analysis rules (casing, Turkish letters, apostrophes, conjunctions, numbers, sorting), punctuation counting, file readers (including generated `.docx` and `.pdf` files), reader selection, the folder service, the analysis and batch services with their error cases, JSON and CSV export, and dependency injection registration.
+
+## Project Structure
+
+```text
+FileAnalyzer/
+├── src/
+│   ├── FileAnalyzer.Core/
+│   │   ├── Analysis/              BatchAnalysisService, DocumentAnalysisService, TextAnalyzer, PunctuationAnalyzer, StopWords
+│   │   ├── DependencyInjection/   ServiceCollectionExtensions
+│   │   ├── Documents/             DocumentFolderService
+│   │   ├── Exceptions/            FileAnalyzerException and derived exceptions
+│   │   ├── Export/                IResultExporter, JsonResultExporter, CsvResultExporter
+│   │   ├── Models/                AnalysisResult, BatchAnalysisResult, DocumentInfo, WordFrequency, ...
+│   │   ├── Options/               FileAnalyzerOptions
+│   │   └── Readers/               IFileReader, TxtFileReader, DocxFileReader, PdfFileReader, FileReaderFactory
+│   └── FileAnalyzer.ConsoleApp/
+│       ├── Logging/               LoggingSetup, LevelNameEnricher
+│       ├── Reporting/             ConsoleReporter, BatchSummaryReporter
+│       ├── UI/                    ConsoleInput, ExtensionMenu, DocumentSelectionMenu, ExportMenu
+│       ├── FileAnalyzerApp.cs
+│       ├── Program.cs
+│       └── appsettings.json
+├── tests/
+│   └── FileAnalyzer.Core.Tests/
+├── CLAUDE.md
+├── Directory.Build.props
+├── FileAnalyzer.slnx
+└── README.md
+```
 
 ## Technologies
 
 | Technology | Usage |
 | --- | --- |
-| C# and .NET Framework 4.8 | Windows console application |
-| Windows Forms (`System.Windows.Forms`) | File selection through `OpenFileDialog` |
-| `System.IO` | Plain-text reading and log file writing |
-| `DocumentFormat.OpenXml` 3.5.1 | Paragraph text extraction from Word documents |
-| `PdfPig` 0.1.16 | Word extraction from PDF pages |
-| Regex, `CultureInfo`, `Dictionary`, and LINQ | Token matching, Turkish case conversion, counting, filtering, and sorting |
-| NuGet (`packages.config`) | Version management for external packages and dependencies |
+| C# / .NET 10 | Console application and class library |
+| Microsoft.Extensions.Hosting | Generic host, configuration (`appsettings.json`), options, dependency injection |
+| Serilog (`Serilog.Extensions.Hosting`, `Serilog.Sinks.File`) | Daily log files |
+| DocumentFormat.OpenXml | Text extraction from `.docx` |
+| PdfPig | Text extraction from `.pdf` |
+| System.Text.Json | JSON export |
+| System.Text (`StringBuilder`, `UTF8Encoding`) | CSV export, written without an external library (UTF-8 with BOM) |
+| xUnit | Unit tests |
 
-## Setup
+## Known Limitations
 
-**Requirements**
+- **Turkish casing for all words.** Words are lowercased with Turkish rules, so uppercase English words containing `I` use a dotless `ı` (for example, `API` → `apı`).
+- **Hyphenated words are split.** `e-ticaret` is counted as `e` and `ticaret`.
+- **Only apostrophe suffixes are removed.** `kitap`, `kitabı` and `kitaplar` are counted separately.
+- **Context-free stop words.** Words such as `ne`, `gerek` and `ister` are always excluded, even when they are not used as conjunctions. The list can be changed in `appsettings.json`.
+- **Text encoding.** `.txt` files are read as UTF-8. Files saved in a legacy encoding such as Windows-1254 may show incorrect Turkish characters.
+- **Scanned PDFs.** PDFs that contain only images have no text layer and are reported as empty.
+- **Word headers and footers.** Only the main body of `.docx` files is analyzed.
 
-- Windows and Git
-- Visual Studio with `.slnx` support (such as Visual Studio 2026), the **.NET desktop development** workload, and the **.NET Framework 4.8 Targeting Pack** or [Developer Pack](https://learn.microsoft.com/dotnet/framework/install/guide-for-developers)
+## AI Assistance
 
-```powershell
-git clone https://github.com/ahmetkamac16/FileAnalyzer.git
-cd FileAnalyzer
-```
-
-1. Open `FileAnalyzer.slnx` in Visual Studio.
-2. In Solution Explorer, right-click the solution and choose **Restore NuGet Packages**. NuGet restores the versions specified in [`packages.config`](packages.config).
-3. Select **Build → Build Solution**.
-4. Press `Ctrl+F5` to start the application. Depending on the build configuration, the executable is generated at `bin\Debug\FileAnalyzer.exe` or `bin\Release\FileAnalyzer.exe`.
-
-## Folder Structure
-
-```text
-FileAnalyzer/
-├── Analysis/
-│   ├── PunctuationAnalyzer.cs
-│   ├── StopWords.cs
-│   └── TextAnalyzer.cs
-├── Exceptions/
-│   ├── FileReadException.cs
-│   └── UnsupportedFileTypeException.cs
-├── Logging/
-│   ├── FileLogger.cs
-│   └── ILogger.cs
-├── Logs/
-│   └── .gitkeep
-├── Models/
-│   └── AnalysisResult.cs
-├── Properties/
-│   └── AssemblyInfo.cs
-├── Readers/
-│   ├── DocxFileReader.cs
-│   ├── FileReaderFactory.cs
-│   ├── IFileReader.cs
-│   ├── PdfFileReader.cs
-│   └── TxtFileReader.cs
-├── Reporting/
-│   └── ConsoleReporter.cs
-├── .gitignore
-├── App.config
-├── FileAnalyzer.csproj
-├── FileAnalyzer.slnx
-├── packages.config
-├── Program.cs
-└── README.md
-```
+This project was developed with the help of an AI assistant. The working rules and project guide for AI tools are in [`CLAUDE.md`](CLAUDE.md) and are kept up to date with the project.
