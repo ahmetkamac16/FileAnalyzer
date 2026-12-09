@@ -75,7 +75,7 @@ All settings are in `appsettings.json`:
 
 ## Usage
 
-Sample run with a document that contains `Elma, elma ve armut! 123`:
+Sample run. `ornek.txt` contains `Elma, elma ve armut! 123`:
 
 ```text
 Select the file type you want to analyze:
@@ -84,13 +84,18 @@ Select the file type you want to analyze:
 3) .txt
 4) All
 0) Exit
+Your choice: abc
+Invalid input. Please enter a number between 0 and 4.
+Your choice: 9
+Invalid input. Please enter a number between 0 and 4.
 Your choice: 3
 
-1) mesaj.txt      3 KB  2026-12-03 12:10
-2) ornek.txt      1 KB  2026-12-03 13:52
-3) Analyze all
+1) bos.txt        0 KB  2026-12-09 18:16
+2) mesaj.txt      1 KB  2026-12-09 18:15
+3) ornek.txt      1 KB  2026-12-03 13:54
+4) Analyze all
 0) Back
-Your choice: 2
+Your choice: 3
 
 ----------------------------------------
 File: C:\FileAnalyzer\Documents\ornek.txt
@@ -112,10 +117,24 @@ Export the result:
 2) JSON
 0) Skip
 Your choice: 2
-Result exported: C:\FileAnalyzer\Exports\ornek_20261204_143210.json
+Result exported: C:\FileAnalyzer\Exports\ornek_20261209_183026.json
 
 Select the file type you want to analyze:
-...
+1) .docx
+2) .pdf
+3) .txt
+4) All
+0) Exit
+Your choice: 3
+
+1) bos.txt        0 KB  2026-12-09 18:16
+2) mesaj.txt      1 KB  2026-12-09 18:15
+3) ornek.txt      1 KB  2026-12-03 13:54
+4) Analyze all
+0) Back
+Your choice: 1
+
+Error: The file is empty or contains no readable text: C:\FileAnalyzer\Documents\bos.txt
 ```
 
 - **Back (`0`)** in the document list returns to the file type menu.
@@ -125,23 +144,36 @@ Select the file type you want to analyze:
 
 ### Batch summary
 
+Choosing **All** and then **Analyze all** with five documents in the folder, one of them empty:
+
 ```text
 ----------------------------------------
 Batch Summary
 ----------------------------------------
 
 Documents
-  File          Words  Distinct    Punct.
-  mesaj.txt       338       228       179
-  ornek.txt         3         2         2
+  File                Words  Distinct    Punct.
+  deneme.pdf              3         2         2
+  docxdeneme.docx         3         2         2
+  mesaj.txt               6         6         3
+  ornek.txt               3         2         2
 
 Totals
-  Analyzed documents: 2
+  Analyzed documents: 4
   Skipped documents:  1
-  ...
+  Total words:        15
+  Distinct words:     8
+  Punctuation marks:  9
 
 Top 10 Words (all documents)
-  ...
+  elma                     6
+  armut                    3
+  ben                      1
+  c                        1
+  console                  1
+  geliştiriyorum           1
+  merhaba                  1
+  projesi                  1
 
 Skipped Documents
   bos.txt: The file is empty or contains no readable text: C:\FileAnalyzer\Documents\bos.txt
@@ -157,7 +189,7 @@ Exported files are named `<document>_<yyyyMMdd_HHmmss>.<json|csv>` and written t
 {
   "fileName": "ornek.txt",
   "filePath": "C:\\FileAnalyzer\\Documents\\ornek.txt",
-  "analyzedAt": "2026-12-04T14:32:10.123+03:00",
+  "analyzedAt": "2026-12-09T18:30:26.2534266+03:00",
   "totalWordCount": 3,
   "distinctWordCount": 2,
   "totalPunctuationCount": 2,
@@ -194,10 +226,19 @@ Punctuation,",",1
 Logs are written by Serilog to `Logs/log_yyyyMMdd.txt` next to the executable (for example, `src/FileAnalyzer.ConsoleApp/bin/Debug/net10.0/Logs/`). A new file is created each day.
 
 ```text
-[2026-12-03 12:11:57] INFO - File analyzed successfully: mesaj.txt (338 words, 228 distinct, 179 punctuation marks)
-[2026-12-03 12:12:13] ERROR - Failed to analyze file: bos.txt
-FileAnalyzer.Core.Exceptions.EmptyDocumentException: The file is empty or contains no readable text: ...
-   at FileAnalyzer.Core.Analysis.DocumentAnalysisService.Analyze(String filePath) in ...
+[2026-12-09 18:28:56] INFO - Application started.
+[2026-12-09 18:29:59] INFO - File selected: ornek.txt
+[2026-12-09 18:29:59] INFO - File analyzed successfully: ornek.txt (3 words, 2 distinct, 2 punctuation marks)
+[2026-12-09 18:30:26] INFO - Result exported as JSON: C:\FileAnalyzer\Exports\ornek_20261209_183026.json
+[2026-12-09 18:32:14] INFO - File selected: bos.txt
+[2026-12-09 18:32:14] ERROR - Failed to analyze file: bos.txt
+FileAnalyzer.Core.Exceptions.EmptyDocumentException: The file is empty or contains no readable text: C:\FileAnalyzer\Documents\bos.txt
+   at FileAnalyzer.Core.Analysis.DocumentAnalysisService.Analyze(String filePath) in ...\DocumentAnalysisService.cs:line 36
+   at FileAnalyzer.ConsoleApp.FileAnalyzerApp.AnalyzeDocument(DocumentInfo document) in ...\FileAnalyzerApp.cs:line 153
+[2026-12-09 18:32:37] INFO - Batch analysis started for 5 documents
+[2026-12-09 18:32:38] WARN - Skipped in batch analysis: bos.txt
+...
+[2026-12-09 18:32:38] INFO - Batch analysis completed: 4 analyzed, 1 skipped, 15 words
 ```
 
 Levels used: `INFO` (operations), `WARN` (files skipped in a batch), `ERROR` (failed operations, with stack trace), `FATAL` (configuration or startup errors).
@@ -304,6 +345,7 @@ FileAnalyzer/
 
 - **Turkish casing for all words.** Words are lowercased with Turkish rules, so uppercase English words containing `I` use a dotless `ı` (for example, `API` → `apı`).
 - **Hyphenated words are split.** `e-ticaret` is counted as `e` and `ticaret`.
+- **Symbols are not part of words.** `C#` is counted as `c`, and `.NET` as `net`.
 - **Only apostrophe suffixes are removed.** `kitap`, `kitabı` and `kitaplar` are counted separately.
 - **Context-free stop words.** Words such as `ne`, `gerek` and `ister` are always excluded, even when they are not used as conjunctions. The list can be changed in `appsettings.json`.
 - **Text encoding.** `.txt` files are read as UTF-8. Files saved in a legacy encoding such as Windows-1254 may show incorrect Turkish characters.
